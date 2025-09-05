@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import final
 from htmlnode import HTMLNode, ParentNode, LeafNode
 from splitnodes import text_to_textnodes
 from textnode import TextType, TextNode, text_node_to_html_node
@@ -75,9 +74,11 @@ def markdown_to_html_node(markdown):
                 header_size = prefix.count("#")
                 header = text_block[header_size+1:]
                 return text_to_header_node(header, header_size)
+            
             case BlockType.CODE:
                 code_text = text_block[3:-3]
                 return ParentNode("pre", [text_node_to_html_node(TextNode(code_text, TextType.CODE))])
+            
             case BlockType.QUOTE:
                 quote_lines = text_block.split("\n")
                 quote_text = ""
@@ -85,10 +86,18 @@ def markdown_to_html_node(markdown):
                     quote_text += f"{line[1:]}\n"
                 quote_nodes = text_to_quote_node(quote_text)
                 return quote_nodes
+            
             case BlockType.ORDERED_LIST:
-                HTMLNode("li")
+                ol_lines = text_block.split("\n")
+                ol_text = ""
+                for ol_line in ol_lines:
+                    ol_text += f"{ol_line[3:]}\n"
+                ol_nodes = text_to_ol_node(ol_text)
+                return ol_nodes
+
             case BlockType.UNORDERED_LIST:
                 HTMLNode("ul")
+            
             case BlockType.PARAGRAPH:
                 HTMLNode("p")
 
@@ -108,8 +117,23 @@ def text_to_quote_node(text):
     node = ParentNode(f"blockquote", final_nodes)
     return node
 
+def text_to_ol_node(text):
+    split_text = text.split("\n")
+    ol_nodes = []
+    for line in split_text:
+        if line == "":
+            continue
+        ol_nodes.append(text_to_children(line))
+    return ParentNode(f"ol", ol_nodes)
 
-md = """- **Header**
-- Next line"""
+def text_to_children(text):
+    text_nodes = text_to_textnodes(text)
+    nodes = []
+    for text_node in text_nodes:
+        nodes.append(text_node_to_html_node(text_node))
+    return ParentNode("li", nodes)
+
+md = """1. **Header**
+2. Next line"""
 print(markdown_to_html_node(md).to_html())
 

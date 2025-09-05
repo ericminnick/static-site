@@ -32,7 +32,7 @@ class TextNode():
 def text_node_to_html_node(text_node):
     type_of_text = text_node.text_type
     if not isinstance(type_of_text, TextType):
-        raise ValueError 
+        raise ValueError
 
     match type_of_text:
         case TextType.TEXT:
