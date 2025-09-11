@@ -1,0 +1,53 @@
+from enum import Enum
+
+from htmlnode import LeafNode
+
+class TextType(Enum):
+    TEXT = "text"
+    BOLD = "bold"
+    ITALIC = "italic"
+    CODE = "code"
+    LINK = "link"
+    IMAGE = "image"
+
+
+class TextNode():
+
+    def __init__(self, text, text_type, url=None):
+        self.text = text
+        self.text_type = text_type
+        self.url = url
+
+    def __eq__(self, text_node):
+        if self.text == text_node.text:
+            if self.text_type == text_node.text_type:
+                if self.url == text_node.url:
+                    return True
+        return False
+
+    def __repr__(self):
+        return f"TextNode({self.text}, {self.text_type.value}, {self.url})"
+
+
+def text_node_to_html_node(text_node):
+    type_of_text = text_node.text_type
+    if not isinstance(type_of_text, TextType):
+        raise ValueError
+
+    match type_of_text:
+        case TextType.TEXT:
+            return LeafNode(None, text_node.text)
+        case TextType.BOLD:
+            return LeafNode("b", text_node.text)
+        case TextType.ITALIC:
+            return LeafNode("i", text_node.text)
+        case TextType.CODE:
+            return LeafNode("code", text_node.text)
+        case TextType.LINK:
+            props = {"href": text_node.url}
+            return LeafNode("a", text_node.text, props)
+        case TextType.IMAGE:
+            props = {"src": text_node.url, "alt": text_node.text}
+            return LeafNode("img", "", props)
+
+
