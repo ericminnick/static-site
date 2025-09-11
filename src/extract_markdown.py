@@ -19,4 +19,3 @@ def extract_title(markdown):
                 return line[2:].strip()
     raise Exception("no h1 header found")
 
-print(extract_title("# Hello"))

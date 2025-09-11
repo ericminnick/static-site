@@ -65,13 +65,13 @@ This is the same paragraph on a new line
         md = """>Quote is **here**
 >More quotes"""
         self.assertEqual(markdown_to_html_node(md).to_html(),
-                         "<div><blockquote>Quote is <b>here</b>\nMore quotes</blockquote></div>")
+                         "<div><blockquote>Quote is <b>here</b> More quotes</blockquote></div>")
 
     def test_markdown_to_html_paragraph(self):
         md = """Text is _italic_
 But **bold** here"""
         self.assertEqual(markdown_to_html_node(md).to_html(),
-                         "<div><p>Text is <i>italic</i>\nBut <b>bold</b> here</p></div>")
+                         "<div><p>Text is <i>italic</i> But <b>bold</b> here</p></div>")
 
     def test_markdown_to_html_ulist(self):
         md = """- First item _italic_

@@ -58,7 +58,7 @@ class TestSplitNode(unittest.TestCase):
                 TextType.TEXT,
             )
         new_nodes = split_nodes_image([node])
-        self.assertListEqual(
+        self.assertEqual(
             [
                 TextNode("This is text with an ", TextType.TEXT),
                 TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
@@ -69,6 +69,11 @@ class TestSplitNode(unittest.TestCase):
             ],
             new_nodes,
         )
+
+    def test_only_image(self):
+        node = TextNode("![JRR Tolkien sitting](/images/tolkien.png)", TextType.TEXT)
+        new_nodes = split_nodes_image([node])
+        self.assertEqual([TextNode("JRR Tolkien sitting", TextType.IMAGE, "/images/tolkien.png")], new_nodes)
 
     def test_duplicate_link(self):
         node = TextNode(
