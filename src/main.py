@@ -9,7 +9,7 @@ def delete_directory_contents(directory):
 
         for item in directory_contents:
             if os.path.isfile(f"{os.getcwd()}/{item}"):
-                print(f"{item} File Deleted")
+                print(f"{item} file deleted")
                 os.remove(item)
             else:
                 delete_directory_contents(f"{os.getcwd()}/{item}")
@@ -24,6 +24,7 @@ def copy_folder_contents(directory, public):
     else:
         raise Exception("directory not found")
     if not os.path.exists(public):
+        print("folder created")
         os.mkdir(public)
 
     directory_contents = os.listdir()
@@ -33,12 +34,12 @@ def copy_folder_contents(directory, public):
             print(f"{item} copied")
             shutil.copy(item, public + f"/{item}")
         else:
+            print(f"{item} folder created")
             os.mkdir(f"{public}/{item}")
-            copy_folder_contents(f"{directory}/{item}", public)
+            copy_folder_contents(f"{directory}/{item}", f"{public}/{item}")
 
 
 def main():
-    os.chdir("../")
     public = os.getcwd() + "/public"
     static = os.getcwd() + "/static"
 
