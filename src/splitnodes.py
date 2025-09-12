@@ -63,18 +63,21 @@ def split_nodes_link(old_nodes):
             continue
         links = extract_markdown_links(old_node.text)
         remaining_text = old_node.text
-        for i in range(len(links)):
-            alt_text, link = links[i]
-            delimiter = f"[{alt_text}]({link})"
-            text_nodes = remaining_text.split(delimiter, 1)
-            if len(text_nodes) != 2:
-                raise ValueError("invalid markdown, link section not closed")
-            if text_nodes[0] == "":
-                continue
-            output.append(TextNode(text_nodes[0], TextType.TEXT))
-            output.append(TextNode(alt_text, TextType.LINK, link))
-            remaining_text = text_nodes[1]
-        if remaining_text:
+        for link in links:
+            sections = remaining_text.split(f"[{link[0]}]({link[1]})", 1)
+            if len(sections) != 2:
+                raise ValueError("invalid markdown, image section not closed")
+            if sections[0] != "":
+                output.append(TextNode(sections[0], TextType.TEXT))
+            output.append(
+                TextNode(
+                    link[0],
+                    TextType.LINK,
+                    link[1],
+                )
+            )
+            remaining_text = sections[1]
+        if remaining_text != "":
             output.append(TextNode(remaining_text, TextType.TEXT))
     return output
 

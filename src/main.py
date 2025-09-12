@@ -1,36 +1,38 @@
 import os
 import shutil
+import pathlib
 
-from generate_page import generate_page
+from generate_page import generate_pages_recursive
 
 def copy_folder_contents(directory, public):
     if os.path.exists(directory):
-        os.chdir(directory)
+        pass
     else:
         raise Exception("directory not found")
     if not os.path.exists(public):
         os.mkdir(public)
-
-    directory_contents = os.listdir()
+    abs_path = pathlib.Path(directory)
+    directory_contents = os.listdir(abs_path)
     for item in directory_contents:
-        if os.path.isfile(f"{os.getcwd()}/{item}"):
+        if os.path.isfile(f"{abs_path}/{item}"):
             print(f"{item} copied")
-            shutil.copy(item, public + f"/{item}")
+            shutil.copy(f"{abs_path}/{item}", f"{public}/{item}")
         else:
             print(f"{item} folder created")
             os.mkdir(f"{public}/{item}")
             copy_folder_contents(f"{directory}/{item}", f"{public}/{item}")
-    os.chdir("../")
 
 def main():
-    public = os.getcwd() + "/public"
-    static = os.getcwd() + "/static"
+    static = os.path.abspath("static")
+    content = os.path.abspath("content")
+
+    public = os.path.abspath("public")
 
     if os.path.exists(public):
         shutil.rmtree(public)
 
     copy_folder_contents(static, public)
-    generate_page("content/index.md", "template.html", "public/index.html")
+    generate_pages_recursive(content, "template.html", public)
 
 if __name__ == "__main__":
     main() # Call the main function
