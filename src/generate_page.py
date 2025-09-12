@@ -4,7 +4,7 @@ from block_markdown import markdown_to_html_node
 from extract_markdown import extract_title
 
 
-def generate_pages_recursive(from_path_dir, template_path, dest_path_dir):
+def generate_pages_recursive(basepath, from_path_dir, template_path, dest_path_dir):
     print(f"Generating pages from {from_path_dir} to {dest_path_dir} using {template_path}")
     os.makedirs(dest_path_dir, exist_ok=True)
 
@@ -23,6 +23,8 @@ def generate_pages_recursive(from_path_dir, template_path, dest_path_dir):
                             html_content = markdown_to_html_node(content).to_html()
                             output = template.replace('{{ Title }}', title)
                             output = output.replace("{{ Content }}", html_content)
+                            output = output.replace('href="/', f'href="{basepath}')
+                            output = output.replace('src="/', f'src="{basepath}')
                             try:
                                 file_name = item.split(".")[0]
                                 with open(f"{dest_path_dir}/{file_name}.html", "w") as file:
@@ -34,6 +36,5 @@ def generate_pages_recursive(from_path_dir, template_path, dest_path_dir):
             except FileNotFoundError:
                     print(f"Error: The file {from_path_dir}/{item} was not found 1")
         else:
-            generate_pages_recursive(os.path.join(from_path_dir, item), template_path, f"{dest_path_dir}/{item}")
-            
+            generate_pages_recursive(basepath, os.path.join(from_path_dir, item), template_path, f"{dest_path_dir}/{item}")
 
